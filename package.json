@@ -1,0 +1,12 @@
+{
+  "name": "tailwatch",
+  "version": "1.0.0",
+  "description": "Solana long-tail graduation & survival radar — live analytics on CoinGecko API data",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "snapshot": "node scripts/fetch-snapshot.mjs && node scripts/trim-snapshot.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  }
+}
