@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailWatch — Solana Long-Tail Graduation &amp; Survival Radar</title>
+<meta name="description" content="Which Solana long-tail tokens are graduating, and how long do new Solana pools actually survive? Live analytics on CoinGecko API data.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦎</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🦎</div>
+    <div>
+      <h1>TailWatch</h1>
+      <p>Solana long-tail graduation &amp; survival radar</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="dataBadge" class="badge badge-snapshot">loading…</span>
+    <button id="refreshBtn" class="btn">↻ Refresh live data</button>
+    <button id="settingsBtn" class="btn btn-ghost">API key</button>
+  </div>
+</header>
+
+<div id="settingsPanel" class="settings hidden">
+  <strong>CoinGecko API key (optional)</strong>
+  <p>TailWatch works keyless at low rate limits, and falls back to a bundled snapshot.
+     Paste your own Demo or Analyst/Pro key for higher limits — it is stored only in your
+     browser's localStorage and sent only to CoinGecko. Never commit a key to a repo.</p>
+  <div class="settings-row">
+    <select id="keyPlan">
+      <option value="demo">Demo plan</option>
+      <option value="pro">Analyst / Pro plan</option>
+    </select>
+    <input id="keyInput" type="password" placeholder="CG-…" autocomplete="off">
+    <button id="keySave" class="btn">Save &amp; reload data</button>
+    <button id="keyClear" class="btn btn-ghost">Clear</button>
+  </div>
+</div>
+
+<main>
+  <section class="hero">
+    <h2>The long tail is where Solana attention rotates — and where most tokens quietly die.</h2>
+    <p>TailWatch tracks Solana-ecosystem tokens ranked below the top 100 and answers two questions
+       a price table can't: <strong>which ones are graduating</strong> toward the top 500 on sustained
+       momentum and real volume, and <strong>how brutal the survival curve</strong> is for brand-new
+       Solana DEX pools. Every number is computed live from CoinGecko API market + onchain data.</p>
+    <div id="kpis" class="kpis"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h3>🎓 Graduation Watch</h3>
+        <p class="sub">Solana-ecosystem tokens outside the top 100, ranked by Graduation Score —
+           momentum, volume intensity, rank proximity and trend consistency.
+           <em>Scores are computed by TailWatch, not CoinGecko fields.</em></p>
+      </div>
+      <div class="controls">
+        <input id="searchBox" type="search" placeholder="Search token…">
+        <select id="bandFilter">
+          <option value="all">All rank bands</option>
+          <option value="101-250">Rank 101–250 · near top-100</option>
+          <option value="251-500">Rank 251–500 · graduating zone</option>
+          <option value="501-1000">Rank 501–1000</option>
+          <option value="1000+">Rank 1000+</option>
+        </select>
+        <select id="sortSelect">
+          <option value="score">Sort: Graduation Score</option>
+          <option value="momentum">Sort: 7d momentum</option>
+          <option value="volume">Sort: 24h volume</option>
+          <option value="mcap">Sort: market cap</option>
+          <option value="rank">Sort: rank</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="gradTable">
+        <thead><tr>
+          <th>#</th><th>Token</th><th>Rank</th><th>Price</th><th>24h</th><th>7d</th><th>30d</th>
+          <th>Market cap</th><th>Vol / MCap</th><th>7d trend</th><th>Score</th><th>Signals</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="foot-note" id="gradNote"></p>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head"><div>
+        <h3>💀 Pool Survival Curve</h3>
+        <p class="sub">Newest + trending Solana DEX pools (CoinGecko onchain data): pool age vs
+           liquidity reserve. Each dot is a live Solana pool — click a row below for its Solscan link.</p>
+      </div></div>
+      <canvas id="survivalChart" height="280"></canvas>
+      <div id="survivalStats"></div>
+      <p class="foot-note">Cross-sectional snapshot of the newest and trending pools, not a full
+         cohort study. With an Analyst key, CoinGecko's megafilter endpoint enables true
+         launch-cohort survival tracking (roadmap).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div>
+        <h3>🔄 Narrative Rotation</h3>
+        <p class="sub">24h market-cap change across the narratives Solana builders actually ship in.
+           Which story is gaining share today?</p>
+      </div></div>
+      <div id="rotationBars"></div>
+      <div class="card-head" style="margin-top:18px"><div>
+        <h3>🏦 Where the new liquidity lands</h3>
+        <p class="sub">DEX share of sampled Solana pools, by pool count and reserve.</p>
+      </div></div>
+      <div id="dexBars"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div>
+      <h3>🗞️ Daily Tail Note</h3>
+      <p class="sub">An auto-written, shareable brief generated from the numbers above — built for
+         newsletters and X threads. Regenerates with every data refresh.</p>
+    </div>
+    <div class="controls">
+      <button id="copyNote" class="btn">Copy note</button>
+      <button id="copyThread" class="btn btn-ghost">Copy as X thread</button>
+    </div></div>
+    <pre id="dailyNote" class="note"></pre>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div>
+      <h3>🧪 Methodology &amp; endpoints</h3>
+    </div></div>
+    <div class="method">
+      <div>
+        <h4>Graduation Score (0–100)</h4>
+        <ul>
+          <li><strong>Momentum (35)</strong> — tanh-scaled 7d (20) and 30d (15) price change, so a single +300% spike can't dominate.</li>
+          <li><strong>Volume intensity (25)</strong> — 24h volume ÷ market cap on a log scale; rewards real turnover, flags churn above 1.0×.</li>
+          <li><strong>Rank proximity (20)</strong> — log distance from rank 100; tokens near the 250/500 thresholds score highest.</li>
+          <li><strong>Consistency (20)</strong> — share of up-days and trend smoothness in the 7d sparkline; steady climbs beat one-candle pumps.</li>
+        </ul>
+        <p>Universe: CoinGecko <code>solana-ecosystem</code> category, rank &gt; 100, excluding
+           stablecoins, wrapped/bridged assets and liquid-staking tokens. Not financial advice.</p>
+      </div>
+      <div>
+        <h4>CoinGecko API endpoints used</h4>
+        <ul>
+          <li><code>GET /coins/markets?category=solana-ecosystem</code> — prices, ranks, volumes, 1h/24h/7d/30d change, 7d sparklines</li>
+          <li><code>GET /onchain/networks/solana/new_pools</code> + <code>trending_pools</code> — live Solana pool reserves, volume, tx counts, DEX, creation time</li>
+          <li><code>GET /coins/categories</code> — narrative market caps and 24h rotation</li>
+          <li><code>GET /search/trending</code>, <code>GET /global</code> — context</li>
+        </ul>
+        <h4>How Solana is used</h4>
+        <p>All onchain data is Solana mainnet (network id <code>solana</code>): pool addresses,
+           base-token mint addresses and DEX venues, each linked to Solscan for verification.
+           The token universe is the Solana ecosystem itself.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer hidden">
+  <button id="drawerClose" class="btn btn-ghost">✕ Close</button>
+  <div id="drawerBody"></div>
+</div>
+
+<footer>
+  <p><strong>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></strong> ·
+     Scores, labels and the Daily Tail Note are computed by TailWatch and are not CoinGecko fields ·
+     Built during the Long Tail hackathon (from 1 Dec 2026) · Not financial advice</p>
+  <p id="footMeta"></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
