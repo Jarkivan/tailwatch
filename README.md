@@ -1,5 +1,7 @@
 # 🦎 TailWatch — Solana Long-Tail Graduation & Survival Radar
 
+**Live demo:** https://jarkivan.github.io/tailwatch/ · **Demo video (2:12):** https://youtu.be/961rVZ8Ax6E
+
 **The long tail is where Solana attention rotates — and where most tokens quietly die.**
 TailWatch tracks Solana-ecosystem tokens ranked below the top 100 and answers two questions
 a price table can't:
